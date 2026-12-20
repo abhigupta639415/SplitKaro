@@ -1,0 +1,22 @@
+name: Feature idea
+description: Suggest something that would make splitting expenses easier
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation, not the solution. For example, "on trips we often pay in two currencies".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      placeholder: Let each expense have its own currency and convert it when showing balances.
+  - type: checkboxes
+    id: offline
+    attributes:
+      label: Offline
+      options:
+        - label: This should also work without internet

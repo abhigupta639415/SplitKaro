@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in SplitKaro doesn't work the way it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+      placeholder: I added an expense split by percentages, but the balances showed…
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a group with 3 people
+        2. Add an expense of ₹1,000 split 50/25/25
+        3. Open Balances
+    validations:
+      required: true
+  - type: dropdown
+    id: online
+    attributes:
+      label: Were you online or offline?
+      options:
+        - Online
+        - Offline
+        - Went offline and came back online
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: Android 15, Chrome 131 (installed as app)
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: Please don't share group codes publicly; anyone with a code can open that group.
