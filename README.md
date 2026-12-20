@@ -4,6 +4,8 @@
 
 SplitKaro is an offline-first Progressive Web App for keeping the *hisaab* on trips, in shared flats and at office lunches. Add expenses at a beach shack with no signal or on a flight. Everything is saved on your phone first and syncs with your friends once you're back online. Then it works out the fewest payments needed to settle everyone up.
 
+**Live demo:** https://splitkaro-9asa.onrender.com (free server, so the first load after a quiet spell can take ~30 seconds)
+
 Built with the **MERN** stack (MongoDB, Express, React, Node.js), plus IndexedDB and a service worker for offline support.
 
 <p align="center">
