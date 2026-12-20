@@ -21,5 +21,11 @@
   "engines": {
     "node": ">=20"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.9"
+    },
+    "minimatch@>=7.0.0 <=11.0.7": "^11.0.19"
+  }
 }
