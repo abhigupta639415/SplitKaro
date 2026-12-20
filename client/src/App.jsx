@@ -5,10 +5,11 @@ import JoinGroup from './pages/JoinGroup.jsx';
 import GroupPage from './pages/GroupPage.jsx';
 import ExpenseForm from './pages/ExpenseForm.jsx';
 import SettleForm from './pages/SettleForm.jsx';
-import { Empty, Page, TopBar } from './components/ui.jsx';
+import { Empty, Page, Toaster, TopBar } from './components/ui.jsx';
 
 export default function App() {
   return (
+    <>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/new" element={<NewGroup />} />
@@ -39,5 +40,7 @@ export default function App() {
         }
       />
     </Routes>
+    <Toaster />
+    </>
   );
 }

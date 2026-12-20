@@ -113,6 +113,24 @@ export async function deleteSettlement(db, id) {
   touched(db);
 }
 
+/**
+ * Undo a delete. Deletes are sticky across devices (see shared/merge.js), so instead of
+ * un-deleting we put back an identical copy with a new id. This works even if the delete
+ * has already synced to other phones.
+ */
+export async function restoreDeleted(db, kind, id) {
+  const table = kind === 'expense' ? db.expenses : db.settlements;
+  const old = await table.get(id);
+  if (!old) return null;
+  const t = now();
+  // eslint-disable-next-line no-unused-vars
+  const { dirty, ...rest } = old;
+  const copy = { ...rest, id: newId(), deleted: false, createdAt: old.createdAt, updatedAt: t, dirty: 1 };
+  await table.add(copy);
+  touched(db);
+  return copy.id;
+}
+
 /** Remove a group and everything in it from this device only. */
 export async function purgeGroup(db, groupId) {
   await db.transaction('rw', [db.groups, db.expenses, db.settlements, db.meta], async () => {

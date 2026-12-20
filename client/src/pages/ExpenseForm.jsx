@@ -4,7 +4,8 @@ import { CopyPlus, Trash2 } from 'lucide-react';
 import { CATEGORIES, SPLIT_TYPES, computeSplits } from '@shared/index.js';
 import { toMinor, fromMinor, formatMoney } from '@shared/money.js';
 import { useApp, useGroup } from '../lib/app.jsx';
-import { saveExpense, deleteExpense, today } from '../lib/data.js';
+import { saveExpense, deleteExpense, restoreDeleted, today } from '../lib/data.js';
+import { showToast } from '../lib/toast.js';
 import { Avatar, Empty, Page, Segmented, Sheet, TopBar, sortedMembers } from '../components/ui.jsx';
 
 // Guess the category from what people usually type, until they pick one themselves.
@@ -308,6 +309,10 @@ function Form({ group, meId, existing, template }) {
               className="btn flex-1 bg-owe text-white"
               onClick={async () => {
                 await deleteExpense(db, existing.id);
+                showToast({
+                  message: `Deleted “${existing.description}”`,
+                  action: { label: 'Undo', run: () => restoreDeleted(db, 'expense', existing.id) },
+                });
                 navigate(backTo, { replace: true });
               }}
             >

@@ -1,7 +1,9 @@
+import { useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CloudOff, RefreshCw, Check, AlertTriangle, Smartphone } from 'lucide-react';
 import { formatMoney } from '@shared/money.js';
 import { useSyncState, usePendingCount, useApp } from '../lib/app.jsx';
+import { toastStore, dismissToast } from '../lib/toast.js';
 
 export function Money({ amount, currency = 'INR', absolute = false, className = '' }) {
   return <span className={`num ${className}`}>{formatMoney(amount, currency, { absolute })}</span>;
@@ -188,5 +190,31 @@ export function MyBalanceBand({ balance, currency }) {
         {balance === 0 ? <span className="font-display">all settled up</span> : <Money amount={balance} currency={currency} absolute />}
       </p>
     </section>
+  );
+}
+
+/** Bottom toast with an optional action, e.g. Undo. Announced to screen readers. */
+export function Toaster() {
+  const toast = useSyncExternalStore(toastStore.subscribe, toastStore.get);
+  return (
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-xl justify-center p-4 pb-[calc(max(1rem,env(safe-area-inset-bottom))+4.75rem)]">
+      {toast && (
+        <div key={toast.id} role="status" className="sheet-enter pointer-events-auto flex w-full items-center gap-3 rounded-xl bg-ink px-4 py-3 text-sheet shadow-lg">
+          <span className="min-w-0 flex-1 text-sm">{toast.message}</span>
+          {toast.action && (
+            <button
+              type="button"
+              className="shrink-0 rounded-lg px-2 py-1 font-bold text-haldi hover:bg-white/10"
+              onClick={() => {
+                toast.action.run();
+                dismissToast();
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
