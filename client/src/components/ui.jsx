@@ -19,7 +19,7 @@ export function BalanceText({ amount, currency, you = true, className = '' }) {
   );
 }
 
-const AVATAR_COLORS = ['#16263A', '#1D7A4C', '#8A4FBF', '#B35C1E', '#2C6FB0', '#A23B62', '#4F6B2C', '#6B4E3D'];
+const AVATAR_COLORS = ['#3D5A80', '#1D7A4C', '#8A4FBF', '#B35C1E', '#2C6FB0', '#A23B62', '#4F6B2C', '#6B4E3D'];
 export function Avatar({ name = '?', size = 36, className = '' }) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -140,7 +140,7 @@ export function Empty({ title, children, action }) {
 export function Fab({ to, children }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl justify-end p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <Link to={to} className="btn btn-haldi pointer-events-auto shadow-[0_6px_0_-2px_#c2941d] px-5 py-3.5">
+      <Link to={to} className="btn btn-haldi pointer-events-auto shadow-[0_6px_0_-2px_#b98c17] px-5 py-3.5">
         {children}
       </Link>
     </div>

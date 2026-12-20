@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { summarize } from '@shared/balances.js';
 import { CATEGORIES } from '@shared/index.js';
@@ -10,17 +11,35 @@ const CATEGORY_COLORS = {
   travel: '#2C6FB0',
   stay: '#8A4FBF',
   groceries: '#1D7A4C',
-  rent: '#16263A',
+  rent: '#5B7A99',
   bills: '#B35C1E',
   fun: '#D2454B',
   shopping: '#A23B62',
   other: '#8C978F',
 };
-const PAID = '#16263A';
 const SHARE = '#E9B428';
+
+/** Chart colours that follow light/dark mode, read from the CSS theme variables. */
+function useThemeColors() {
+  const read = () => {
+    const css = getComputedStyle(document.documentElement);
+    const v = (name) => css.getPropertyValue(name).trim();
+    return { ink: v('--color-ink'), inkSoft: v('--color-ink-soft'), rule: v('--color-rule'), highlight: v('--color-haldi-soft') };
+  };
+  const [colors, setColors] = useState(read);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const update = () => setColors(read());
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return colors;
+}
 
 export default function InsightsTab({ group, expenses, meId }) {
   const cur = group.currency;
+  const theme = useThemeColors();
+  const PAID = theme.ink;
   if (expenses.length === 0) {
     return <Empty title="No spending yet">Charts show up here once the group has a few expenses.</Empty>;
   }
@@ -50,7 +69,8 @@ export default function InsightsTab({ group, expenses, meId }) {
       value,
     }));
 
-  const axis = { fontSize: 12, fill: '#52616f' };
+  const axis = { fontSize: 12, fill: theme.inkSoft };
+  const tooltip = { contentStyle: { background: 'var(--color-sheet)', border: '1px solid var(--color-rule)', borderRadius: 8, color: 'var(--color-ink)' }, itemStyle: { color: 'var(--color-ink)' } };
   const shortMoney = (v) =>
     new Intl.NumberFormat('en-IN', { notation: 'compact', maximumFractionDigits: 1 }).format(v / 100);
 
@@ -77,7 +97,7 @@ export default function InsightsTab({ group, expenses, meId }) {
                     <Cell key={c.id} fill={CATEGORY_COLORS[c.id]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={money} />
+                <Tooltip formatter={money} {...tooltip} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -105,10 +125,10 @@ export default function InsightsTab({ group, expenses, meId }) {
         <div className="mt-3 h-64">
           <ResponsiveContainer>
             <BarChart data={people} margin={{ left: 0, right: 8, top: 8 }} barGap={2}>
-              <CartesianGrid vertical={false} stroke="#d6decf" />
+              <CartesianGrid vertical={false} stroke={theme.rule} />
               <XAxis dataKey="name" tick={axis} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={shortMoney} tick={axis} axisLine={false} tickLine={false} width={44} />
-              <Tooltip formatter={money} cursor={{ fill: '#fbefc9' }} />
+              <Tooltip formatter={money} cursor={{ fill: theme.highlight }} {...tooltip} />
               <Bar dataKey="paid" name="Paid" fill={PAID} radius={[4, 4, 0, 0]} isAnimationActive={false} />
               <Bar dataKey="share" name="Share" fill={SHARE} radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
@@ -124,10 +144,10 @@ export default function InsightsTab({ group, expenses, meId }) {
           <div className="mt-3 h-52">
             <ResponsiveContainer>
               <BarChart data={days} margin={{ left: 0, right: 8, top: 8 }}>
-                <CartesianGrid vertical={false} stroke="#d6decf" />
+                <CartesianGrid vertical={false} stroke={theme.rule} />
                 <XAxis dataKey="date" tick={axis} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={shortMoney} tick={axis} axisLine={false} tickLine={false} width={44} />
-                <Tooltip formatter={money} cursor={{ fill: '#fbefc9' }} />
+                <Tooltip formatter={money} cursor={{ fill: theme.highlight }} {...tooltip} />
                 <Bar dataKey="value" name="Spent" fill={PAID} radius={[4, 4, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
