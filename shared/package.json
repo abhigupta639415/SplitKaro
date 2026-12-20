@@ -1,0 +1,7 @@
+{
+  "name": "@splitkaro/shared",
+  "private": true,
+  "type": "module",
+  "description": "Pure, dependency-free logic shared by the client and the server: money math, splits, balances and sync merging.",
+  "main": "index.js"
+}

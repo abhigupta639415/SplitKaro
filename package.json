@@ -1,0 +1,23 @@
+{
+  "name": "splitkaro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first expense splitter PWA for trips & flatmates \u2014 works without internet, syncs when back online.",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "test": "node --test shared/*.test.js && npm test -w server && npm test -w client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
