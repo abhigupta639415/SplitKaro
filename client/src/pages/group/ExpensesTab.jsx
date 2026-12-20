@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRightLeft } from 'lucide-react';
+import { ArrowRightLeft, Search, X } from 'lucide-react';
 import { CATEGORIES } from '@shared/index.js';
 import { formatMoney } from '@shared/money.js';
 import { useApp } from '../../lib/app.jsx';
 import { deleteSettlement } from '../../lib/data.js';
+import { matchesQuery } from '../../lib/search.js';
 import { Empty, Money, MyBalanceBand, Sheet, memberName } from '../../components/ui.jsx';
 
 const categoryEmoji = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.emoji]));
@@ -27,6 +28,7 @@ export function formatDay(iso) {
 
 export default function ExpensesTab({ group, expenses, settlements, meId, balances }) {
   const [openSettlement, setOpenSettlement] = useState(null);
+  const [query, setQuery] = useState('');
   const { db } = useApp();
   const cur = group.currency;
 
@@ -34,9 +36,11 @@ export default function ExpensesTab({ group, expenses, settlements, meId, balanc
     ...expenses.map((e) => ({ type: 'expense', ...e })),
     ...settlements.map((s) => ({ type: 'settlement', ...s })),
   ].sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1));
+  const shown = query.trim() ? items.filter((item) => matchesQuery(item, query, group)) : items;
+  const shownSpend = shown.filter((i) => i.type === 'expense').reduce((sum, e) => sum + e.amount, 0);
 
   const days = [];
-  for (const item of items) {
+  for (const item of shown) {
     if (days.at(-1)?.date !== item.date) days.push({ date: item.date, items: [] });
     days.at(-1).items.push(item);
   }
@@ -56,7 +60,44 @@ export default function ExpensesTab({ group, expenses, settlements, meId, balanc
           Add a bill, a cab, a dinner. SplitKaro keeps the running total for everyone.
         </Empty>
       ) : (
-        days.map((day) => (
+        <>
+          {items.length > 3 && (
+            <div className="px-4 pt-4 pb-3">
+              <label htmlFor="expense-search" className="sr-only">
+                Search expenses
+              </label>
+              <div className="relative">
+                <Search size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
+                <input
+                  id="expense-search"
+                  type="search"
+                  className="input pl-10"
+                  placeholder="Search by what, who or amount"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  autoComplete="off"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:bg-rule/60"
+                    onClick={() => setQuery('')}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+              {query.trim() && (
+                <p className="mt-2 text-sm text-ink-soft" role="status">
+                  {shown.length === 0
+                    ? `Nothing matches “${query.trim()}”.`
+                    : `${shown.length} ${shown.length === 1 ? 'match' : 'matches'}${shownSpend ? `, ${formatMoney(shownSpend, cur)} spent` : ''}`}
+                </p>
+              )}
+            </div>
+          )}
+        {days.map((day) => (
           <section key={day.date} aria-label={formatDay(day.date)}>
             <h3 className="ledger-head font-sans">{formatDay(day.date)}</h3>
             <ul className="ledger border-t-0">
@@ -80,7 +121,8 @@ export default function ExpensesTab({ group, expenses, settlements, meId, balanc
               )}
             </ul>
           </section>
-        ))
+        ))}
+        </>
       )}
 
       {openSettlement && (
