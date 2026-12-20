@@ -32,6 +32,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The link-preview image is only fetched by chat apps, not needed offline.
+        globIgnores: ['**/og-image.png'],
       },
     }),
   ],
