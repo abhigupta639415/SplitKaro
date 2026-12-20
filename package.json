@@ -16,7 +16,7 @@
     "test:e2e": "npm test -w e2e"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^10.1.0"
   },
   "engines": {
     "node": ">=20"
