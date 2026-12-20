@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { CopyPlus, Trash2 } from 'lucide-react';
 import { CATEGORIES, SPLIT_TYPES, computeSplits } from '@shared/index.js';
 import { toMinor, fromMinor, formatMoney } from '@shared/money.js';
 import { useApp, useGroup } from '../lib/app.jsx';
@@ -22,12 +22,15 @@ const guessCategory = (text) => GUESSES.find(([re]) => re.test(text))?.[1];
 
 export default function ExpenseForm() {
   const { groupId, expenseId } = useParams();
+  const [params] = useSearchParams();
   const data = useGroup(groupId);
   if (data === undefined) return <TopBar back={`/g/${groupId}`} />;
   if (!data.group) return <Missing groupId={groupId} what="group" />;
   const existing = expenseId ? data.expenses.find((e) => e.id === expenseId) : null;
   if (expenseId && !existing) return <Missing groupId={groupId} what="expense" />;
-  return <Form key={expenseId ?? 'new'} {...data} existing={existing} />;
+  // "Add again" opens a new expense pre-filled from an old one (?copy=<id>), dated today.
+  const template = !expenseId && params.get('copy') ? data.expenses.find((e) => e.id === params.get('copy')) : null;
+  return <Form key={expenseId ?? `new-${template?.id ?? ''}`} {...data} existing={existing} template={template} />;
 }
 
 function Missing({ groupId, what }) {
@@ -41,43 +44,44 @@ function Missing({ groupId, what }) {
   );
 }
 
-function Form({ group, meId, existing }) {
+function Form({ group, meId, existing, template }) {
+  const src = existing ?? template;
   const { db } = useApp();
   const navigate = useNavigate();
   const cur = group.currency;
   const backTo = `/g/${group.id}`;
 
   const members = useMemo(() => {
-    const involved = new Set([existing?.paidBy, ...(existing?.splits ?? []).map((s) => s.memberId)]);
+    const involved = new Set([src?.paidBy, ...(src?.splits ?? []).map((s) => s.memberId)]);
     return sortedMembers(group, meId, { includeRemoved: true }).filter((m) => !m.removed || involved.has(m.id));
-  }, [group, meId, existing]);
+  }, [group, meId, src]);
 
-  const [description, setDescription] = useState(existing?.description ?? '');
-  const [amountText, setAmountText] = useState(existing ? fromMinor(existing.amount) : '');
-  const [paidBy, setPaidBy] = useState(existing?.paidBy ?? meId ?? members[0]?.id);
+  const [description, setDescription] = useState(src?.description ?? '');
+  const [amountText, setAmountText] = useState(src ? fromMinor(src.amount) : '');
+  const [paidBy, setPaidBy] = useState(src?.paidBy ?? meId ?? members[0]?.id);
   const [date, setDate] = useState(existing?.date ?? today());
-  const [category, setCategory] = useState(existing?.category ?? 'other');
-  const categoryTouched = useRef(Boolean(existing));
-  const [splitType, setSplitType] = useState(existing?.splitType ?? 'equal');
-  const [note, setNote] = useState(existing?.note ?? '');
+  const [category, setCategory] = useState(src?.category ?? 'other');
+  const categoryTouched = useRef(Boolean(src));
+  const [splitType, setSplitType] = useState(src?.splitType ?? 'equal');
+  const [note, setNote] = useState(src?.note ?? '');
   const [showErrors, setShowErrors] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   // Per-person inputs, kept separately for each split type so switching tabs doesn't lose them.
   const [included, setIncluded] = useState(() =>
-    existing?.splitType === 'equal' ? new Set(existing.splits.map((s) => s.memberId)) : new Set(members.map((m) => m.id))
+    src?.splitType === 'equal' ? new Set(src.splits.map((s) => s.memberId)) : new Set(members.map((m) => m.id))
   );
   const initial = (type, pick) =>
     Object.fromEntries(
       members.map((m) => {
-        const s = existing?.splitType === type ? existing.splits.find((x) => x.memberId === m.id) : null;
+        const s = src?.splitType === type ? src.splits.find((x) => x.memberId === m.id) : null;
         return [m.id, s ? pick(s) : ''];
       })
     );
   const [exact, setExact] = useState(() => initial('exact', (s) => fromMinor(s.amount)));
   const [percent, setPercent] = useState(() => initial('percent', (s) => String(s.value ?? '')));
   const [shares, setShares] = useState(() =>
-    existing?.splitType === 'shares'
+    src?.splitType === 'shares'
       ? initial('shares', (s) => String(s.value ?? ''))
       : Object.fromEntries(members.map((m) => [m.id, '1']))
   );
@@ -160,6 +164,11 @@ function Form({ group, meId, existing }) {
       />
       <Page>
         <form onSubmit={submit} noValidate className="space-y-6 px-4 pt-5">
+          {template && (
+            <p className="rounded-lg bg-haldi-soft px-3 py-2 text-sm">
+              Copied from “{template.description}”. It's dated today; check the amount before saving.
+            </p>
+          )}
           <div className="grid grid-cols-[1fr_9rem] gap-3">
             <div>
               <label className="label" htmlFor="desc">
@@ -277,6 +286,11 @@ function Form({ group, meId, existing }) {
           <button type="submit" className="btn btn-primary w-full py-3.5">
             {existing ? 'Save changes' : 'Add expense'}
           </button>
+          {existing && (
+            <Link to={`/g/${group.id}/expense/new?copy=${existing.id}`} replace className="btn btn-quiet w-full">
+              <CopyPlus size={18} /> Add again today
+            </Link>
+          )}
         </form>
       </Page>
 
