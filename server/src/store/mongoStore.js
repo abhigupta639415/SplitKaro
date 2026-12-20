@@ -70,8 +70,15 @@ const toApi = (doc) => {
 };
 const toDb = ({ id, ...rest }) => ({ _id: id, ...rest });
 
-export async function createMongoStore(uri) {
-  const conn = await mongoose.createConnection(uri, { serverSelectionTimeoutMS: 10_000 }).asPromise();
+/**
+ * @param {string} uri  connection string; may leave out the password
+ * @param {{ username?: string, password?: string }} [auth]  credentials kept outside the URI,
+ *   so hosting dashboards can store the password as its own secret
+ */
+export async function createMongoStore(uri, auth = {}) {
+  const options = { serverSelectionTimeoutMS: 10_000 };
+  if (auth.username && auth.password) options.auth = { username: auth.username, password: auth.password };
+  const conn = await mongoose.createConnection(uri, options).asPromise();
   const models = {
     groups: conn.model('Group', groupSchema),
     expenses: conn.model('Expense', expenseSchema),

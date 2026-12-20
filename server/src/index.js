@@ -4,11 +4,11 @@ import { createMemoryStore } from './store/memoryStore.js';
 import { createMongoStore } from './store/mongoStore.js';
 
 const PORT = Number(process.env.PORT) || 5000;
-const { MONGODB_URI, CORS_ORIGINS = '', TRUST_PROXY } = process.env;
+const { MONGODB_URI, MONGODB_USER, MONGODB_PASSWORD, CORS_ORIGINS = '', TRUST_PROXY } = process.env;
 
 let store;
 if (MONGODB_URI) {
-  store = await createMongoStore(MONGODB_URI);
+  store = await createMongoStore(MONGODB_URI, { username: MONGODB_USER, password: MONGODB_PASSWORD });
   console.log('✓ Connected to MongoDB');
 } else {
   store = createMemoryStore();
