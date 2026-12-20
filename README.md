@@ -1,5 +1,11 @@
 # SplitKaro 🧾
 
+[![CI](https://github.com/abhigupta639415/SplitKaro/actions/workflows/ci.yml/badge.svg)](https://github.com/abhigupta639415/SplitKaro/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-live-1D7A4C?logo=render&logoColor=white)](https://splitkaro-9asa.onrender.com)
+![PWA](https://img.shields.io/badge/PWA-works%20offline-16263A)
+![Stack](https://img.shields.io/badge/stack-MERN-E9B428)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Split trip and flat expenses with friends, even with no internet.**
 
 SplitKaro is an offline-first Progressive Web App for keeping the *hisaab* on trips, in shared flats and at office lunches. Add expenses at a beach shack with no signal or on a flight. Everything is saved on your phone first and syncs with your friends once you're back online. Then it works out the fewest payments needed to settle everyone up.
