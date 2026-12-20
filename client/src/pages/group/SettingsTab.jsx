@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Copy, Share2, Check, UserPlus, Pencil, RotateCcw, UserMinus } from 'lucide-react';
+import { Copy, Share2, Check, UserPlus, Pencil, RotateCcw, UserMinus, Download } from 'lucide-react';
 import { useApp, useSyncState } from '../../lib/app.jsx';
 import { setMeta } from '../../lib/db.js';
 import { addMember, deleteGroup, purgeGroup, updateGroup, updateMember } from '../../lib/data.js';
 import { Avatar, Sheet, sortedMembers } from '../../components/ui.jsx';
 import { GROUP_EMOJIS } from '../NewGroup.jsx';
+import { downloadCsv } from '../../lib/csv.js';
 
-export default function SettingsTab({ group, meId, balances }) {
+export default function SettingsTab({ group, expenses, settlements, meId, balances }) {
   return (
     <div className="space-y-8 px-4 pt-5">
       <ShareSection group={group} />
       <DetailsSection key={group.name} group={group} />
       <PeopleSection group={group} meId={meId} balances={balances} />
+      <ExportSection group={group} expenses={expenses} settlements={settlements} />
       <DangerSection group={group} />
     </div>
   );
@@ -271,6 +273,26 @@ function PeopleSection({ group, meId, balances }) {
             </option>
           ))}
       </select>
+    </Section>
+  );
+}
+
+function ExportSection({ group, expenses, settlements }) {
+  const count = expenses.length + settlements.length;
+  return (
+    <Section title="Export" id="export-h">
+      <p className="text-ink-soft">
+        Download every expense and payment as a CSV file. It opens in Excel or Google Sheets, with a column for each
+        person's share.
+      </p>
+      <button
+        type="button"
+        className="btn btn-quiet mt-3 w-full"
+        disabled={count === 0}
+        onClick={() => downloadCsv(group, expenses, settlements)}
+      >
+        <Download size={18} /> {count === 0 ? 'Nothing to export yet' : `Download CSV (${count} ${count === 1 ? 'entry' : 'entries'})`}
+      </button>
     </Section>
   );
 }
