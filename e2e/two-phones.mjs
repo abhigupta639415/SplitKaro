@@ -143,6 +143,15 @@ try {
   check((await bodyText(bunty)).includes('Offline'), 'Bunty’s app shows it is offline');
   check((await bodyText(bunty)).includes('Cab to airport'), 'offline expense appears immediately');
 
+  await fill(bunty, '#expense-search', 'Cab to airport');
+  check(!(await bodyText(bunty)).includes('Uber to Baga'), 'search filters offline expenses');
+  // A synthetic keydown exercises the app without Chrome's native search-field clearing.
+  await bunty.$eval('#expense-search', (input) => {
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  });
+  check((await bunty.$eval('#expense-search', (input) => input.value)) === '', 'Escape clears search');
+  check((await bodyText(bunty)).includes('Uber to Baga'), 'Escape restores the offline expense list');
+
   await tab(asha, 'Expenses');
   await addExpense(asha, { desc: 'Beach drinks', amount: 900 });
   await sleep(2500); // let Asha's phone push
