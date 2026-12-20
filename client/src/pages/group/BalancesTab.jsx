@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check, Copy, MessageCircle } from 'lucide-react';
 import { simplifyDebts } from '@shared/balances.js';
+import { settleUpText, whatsappLink } from '../../lib/summary.js';
 import { Avatar, BalanceText, Money, memberName, sortedMembers } from '../../components/ui.jsx';
 
-export default function BalancesTab({ group, meId, balances }) {
+export default function BalancesTab({ group, expenses, meId, balances }) {
   const cur = group.currency;
   const people = sortedMembers(group, meId, { includeRemoved: true }).filter((m) => !m.removed || balances[m.id] !== 0);
   const max = Math.max(1, ...people.map((m) => Math.abs(balances[m.id] ?? 0)));
@@ -71,6 +74,44 @@ export default function BalancesTab({ group, meId, balances }) {
           Record a payment
         </Link>
       </div>
+
+      {expenses.length > 0 && (
+        <ShareSummary text={settleUpText(group, payments, expenses.reduce((sum, e) => sum + e.amount, 0), window.location.origin)} />
+      )}
     </>
+  );
+}
+
+/** Send the settle-up list to the group chat, so nobody has to open the app to see what they owe. */
+function ShareSummary({ text }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <section aria-labelledby="share-summary-h" className="px-4 pt-8">
+      <h3 id="share-summary-h" className="font-bold">
+        Tell the group
+      </h3>
+      <p className="mb-3 text-sm text-ink-soft">Send this list to your group chat.</p>
+      <pre className="mb-3 overflow-x-auto rounded-xl border-[1.5px] border-rule bg-sheet p-3 font-sans text-sm whitespace-pre-wrap">{text}</pre>
+      <div className="flex gap-3">
+        <a href={whatsappLink(text)} target="_blank" rel="noopener noreferrer" className="btn btn-primary flex-1">
+          <MessageCircle size={18} /> WhatsApp
+        </a>
+        <button
+          type="button"
+          className="btn btn-quiet flex-1"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(text);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch {
+              /* clipboard blocked */
+            }
+          }}
+        >
+          {copied ? <Check size={18} /> : <Copy size={18} />} {copied ? 'Copied' : 'Copy text'}
+        </button>
+      </div>
+    </section>
   );
 }
