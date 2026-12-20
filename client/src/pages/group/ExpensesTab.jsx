@@ -4,7 +4,8 @@ import { ArrowRightLeft, Search, X } from 'lucide-react';
 import { CATEGORIES } from '@shared/index.js';
 import { formatMoney } from '@shared/money.js';
 import { useApp } from '../../lib/app.jsx';
-import { deleteSettlement } from '../../lib/data.js';
+import { deleteSettlement, restoreDeleted } from '../../lib/data.js';
+import { showToast } from '../../lib/toast.js';
 import { matchesQuery } from '../../lib/search.js';
 import { Empty, Money, MyBalanceBand, Sheet, memberName } from '../../components/ui.jsx';
 
@@ -136,7 +137,12 @@ export default function ExpensesTab({ group, expenses, settlements, meId, balanc
               type="button"
               className="btn btn-danger flex-1"
               onClick={async () => {
-                await deleteSettlement(db, openSettlement.id);
+                const deleted = openSettlement;
+                await deleteSettlement(db, deleted.id);
+                showToast({
+                  message: `Deleted payment of ${formatMoney(deleted.amount, cur)}`,
+                  action: { label: 'Undo', run: () => restoreDeleted(db, 'settlement', deleted.id) },
+                });
                 setOpenSettlement(null);
               }}
             >
