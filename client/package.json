@@ -14,7 +14,7 @@
     "@fontsource-variable/manrope": "^5.2.0",
     "dexie": "^4.0.11",
     "dexie-react-hooks": "^1.1.7",
-    "lucide-react": "^0.511.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",
