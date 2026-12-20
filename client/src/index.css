@@ -17,6 +17,23 @@
   --color-gets: #1d7a4c;
 }
 
+/* Night ledger: dark ink-blue paper, light ink. Follows the phone's dark mode setting. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-paper: #0f1923;
+    --color-sheet: #15212d;
+    --color-rule: #2a3a4a;
+    --color-ink: #e6edf2;
+    --color-ink-soft: #9fb0bf;
+    --color-haldi: #e9b428;
+    --color-haldi-soft: #362c12;
+    --color-margin: #e0676d;
+    --color-owe: #ff8a80;
+    --color-gets: #5fcf92;
+  }
+}
+
 @layer base {
   html {
     background: var(--color-paper);
@@ -120,7 +137,7 @@
     border-color: var(--color-ink);
   }
   .input::placeholder {
-    color: #94a09a;
+    color: color-mix(in srgb, var(--color-ink-soft) 75%, transparent);
   }
 
   .label {
@@ -153,11 +170,11 @@
     color: var(--color-sheet);
   }
   .btn-primary:hover {
-    background: #223955;
+    background: color-mix(in srgb, var(--color-ink) 88%, var(--color-sheet));
   }
   .btn-haldi {
     background: var(--color-haldi);
-    color: var(--color-ink);
+    color: #16263a; /* dark text on turmeric in both themes */
   }
   .btn-haldi:hover {
     background: #f0c040;
@@ -173,7 +190,7 @@
   .btn-danger {
     background: transparent;
     color: var(--color-owe);
-    border: 1.5px solid #e7c2bf;
+    border: 1.5px solid color-mix(in srgb, var(--color-owe) 35%, transparent);
   }
 
   .chip {
