@@ -17,3 +17,14 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Two phones in headless Chrome (preinstalled on GitHub's Ubuntu runners):
+      # offline edits, offline reload, sync, settle-up.
+      - run: npm run test:e2e
+        env:
+          SCREENSHOTS: e2e-screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-screenshots
+          path: e2e/e2e-screenshots
+          if-no-files-found: ignore

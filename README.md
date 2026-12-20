@@ -69,7 +69,7 @@ sequenceDiagram
 | Offline | IndexedDB via Dexie, `vite-plugin-pwa` (Workbox service worker), web app manifest |
 | Backend | Node.js, Express 5, Zod validation, Helmet, CORS, rate limiting, compression |
 | Database | MongoDB with Mongoose (or an in-memory store for local dev) |
-| Testing | `node:test` + Supertest (API), Vitest + fake-indexeddb (two-device sync), Puppeteer (browser) |
+| Testing | `node:test` + Supertest (API), Vitest + fake-indexeddb (two-device sync), Puppeteer two-phone browser test in CI |
 
 ## Getting started
 
@@ -98,6 +98,7 @@ To try sync between two "phones", open the app in a normal window and in an inco
 | --- | --- |
 | `npm run dev` | Run API and React dev server together |
 | `npm test` | Run all tests (shared logic, API, two-device sync) |
+| `npm run test:e2e` | Browser test with two phones in headless Chrome (run `npm run build` first; set `CHROME_PATH` if Chrome isn't at `/usr/bin/google-chrome`) |
 | `npm run build` | Build the PWA into `client/dist` |
 | `npm start` | Start the API; it also serves `client/dist` if built |
 
