@@ -76,6 +76,9 @@ export default function ExpensesTab({ group, expenses, settlements, meId, balanc
                   placeholder="Search by what, who or amount"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' && !e.nativeEvent.isComposing) setQuery('')
+                  }}
                   autoComplete="off"
                 />
                 {query && (
