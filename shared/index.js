@@ -42,6 +42,10 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 6;
 export const CODE_PATTERN = new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`);
 
+/** UPI IDs (VPAs) look like name@bank, e.g. asha.g@okaxis or 9876543210@ybl. */
+export const UPI_PATTERN = /^[a-z0-9._-]{2,256}@[a-z][a-z0-9]{1,63}$/;
+export const normalizeUpi = (input) => String(input ?? '').trim().toLowerCase();
+
 export function normalizeCode(input) {
   return String(input ?? '')
     .toUpperCase()

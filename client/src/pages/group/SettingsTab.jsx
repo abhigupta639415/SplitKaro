@@ -7,6 +7,7 @@ import { addMember, deleteGroup, purgeGroup, updateGroup, updateMember } from '.
 import { Avatar, Sheet, sortedMembers } from '../../components/ui.jsx';
 import { GROUP_EMOJIS } from '../NewGroup.jsx';
 import { downloadCsv } from '../../lib/csv.js';
+import { UPI_PATTERN, normalizeUpi } from '@shared/index.js';
 
 export default function SettingsTab({ group, expenses, settlements, meId, balances }) {
   return (
@@ -167,12 +168,14 @@ function PeopleSection({ group, meId, balances }) {
             <Avatar name={m.name} size={30} />
             {editing?.id === m.id ? (
               <form
-                className="flex gap-2"
+                className="grid gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!editing.name.trim()) return;
                   if (taken(editing.name, m.id)) return setError('Someone in the group already has that name');
-                  updateMember(db, group.id, m.id, { name: editing.name.trim() });
+                  const upi = normalizeUpi(editing.upi);
+                  if (upi && !UPI_PATTERN.test(upi)) return setError('That UPI ID doesn’t look right. It should look like name@okaxis.');
+                  updateMember(db, group.id, m.id, { name: editing.name.trim(), upi: upi || undefined });
                   setEditing(null);
                   setError('');
                 }}
@@ -185,14 +188,29 @@ function PeopleSection({ group, meId, balances }) {
                   autoFocus
                   onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                 />
+                <input
+                  className="input py-1.5"
+                  aria-label={`UPI ID for ${m.name}`}
+                  placeholder="UPI ID (optional), e.g. asha@okaxis"
+                  value={editing.upi}
+                  maxLength={100}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck="false"
+                  inputMode="email"
+                  onChange={(e) => setEditing({ ...editing, upi: e.target.value })}
+                />
                 <button className="btn btn-primary px-3 py-1.5 text-sm" type="submit">
                   Save
                 </button>
               </form>
             ) : (
-              <span className={m.removed ? 'text-ink-soft line-through' : 'font-semibold'}>
-                {m.name}
-                {m.id === meId && <span className="ml-1 font-normal text-ink-soft">(you)</span>}
+              <span className="min-w-0">
+                <span className={m.removed ? 'text-ink-soft line-through' : 'font-semibold'}>
+                  {m.name}
+                  {m.id === meId && <span className="ml-1 font-normal text-ink-soft">(you)</span>}
+                </span>
+                {m.upi && <span className="block truncate text-xs text-ink-soft">UPI: {m.upi}</span>}
               </span>
             )}
             <span className="flex gap-1">
@@ -201,7 +219,7 @@ function PeopleSection({ group, meId, balances }) {
                   type="button"
                   aria-label={`Rename ${m.name}`}
                   className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-rule/60"
-                  onClick={() => setEditing({ id: m.id, name: m.name })}
+                  onClick={() => setEditing({ id: m.id, name: m.name, upi: m.upi ?? '' })}
                 >
                   <Pencil size={16} />
                 </button>
@@ -232,7 +250,10 @@ function PeopleSection({ group, meId, balances }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-sm text-ink-soft">People can be removed once their balance is settled.</p>
+      <p className="mt-2 text-sm text-ink-soft">
+        Tap the pencil to rename someone or add their UPI ID, so others can pay them in one tap. People can be removed
+        once their balance is settled.
+      </p>
       <form
         className="mt-3 flex gap-2"
         onSubmit={(e) => {

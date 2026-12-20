@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 // every write and is what devices use to ask "what changed since I last synced?".
 
 const member = new mongoose.Schema(
-  { id: String, name: String, removed: Boolean, updatedAt: Number },
+  { id: String, name: String, removed: Boolean, upi: String, updatedAt: Number },
   { _id: false }
 );
 

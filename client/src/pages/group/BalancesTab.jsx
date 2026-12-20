@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, Copy, MessageCircle } from 'lucide-react';
 import { simplifyDebts } from '@shared/balances.js';
 import { settleUpText, whatsappLink } from '../../lib/summary.js';
+import { upiLink } from '../../lib/upi.js';
 import { Avatar, BalanceText, Money, memberName, sortedMembers } from '../../components/ui.jsx';
 
 export default function BalancesTab({ group, expenses, meId, balances }) {
@@ -32,6 +33,7 @@ export default function BalancesTab({ group, expenses, meId, balances }) {
                   {memberName(group, p.from, meId)} {p.from === meId ? 'pay' : 'pays'} {memberName(group, p.to, meId, { lower: true })}
                 </span>
                 <Money amount={p.amount} currency={cur} className="text-lg font-bold" />
+                <UpiPay payment={p} group={group} meId={meId} />
               </span>
               <Link
                 to={`/g/${group.id}/settle?from=${p.from}&to=${p.to}&amount=${p.amount}`}
@@ -113,5 +115,22 @@ function ShareSummary({ text }) {
         </button>
       </div>
     </section>
+  );
+}
+
+/** On your own phone, show a one-tap UPI link for payments you need to make. */
+function UpiPay({ payment, group, meId }) {
+  if (payment.from !== meId || group.currency !== 'INR') return null;
+  const payee = group.members.find((m) => m.id === payment.to);
+  if (!payee?.upi) {
+    return <span className="block text-xs text-ink-soft">Add {payee?.name ?? 'their'}’s UPI ID in Settings to pay in one tap</span>;
+  }
+  return (
+    <a
+      href={upiLink({ upi: payee.upi, name: payee.name, amount: payment.amount, note: `${group.name} via SplitKaro` })}
+      className="mt-1 flex w-fit items-center gap-1 text-sm font-bold text-gets underline underline-offset-2"
+    >
+      Pay via UPI
+    </a>
   );
 }

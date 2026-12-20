@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ID_PATTERN, CODE_PATTERN, CATEGORY_IDS, MAX_AMOUNT } from '../../shared/index.js';
+import { ID_PATTERN, CODE_PATTERN, CATEGORY_IDS, MAX_AMOUNT, UPI_PATTERN } from '../../shared/index.js';
 
 const id = z.string().regex(ID_PATTERN, 'Invalid id');
 const timestamp = z.number().int().positive().max(9e15);
@@ -15,6 +15,8 @@ const member = z.object({
   id,
   name: z.string().trim().min(1).max(40),
   removed: z.boolean().default(false),
+  // An invalid UPI ID is dropped rather than rejecting the whole group.
+  upi: z.string().trim().toLowerCase().regex(UPI_PATTERN).optional().catch(undefined),
   updatedAt: timestamp,
 });
 
