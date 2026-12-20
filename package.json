@@ -1,6 +1,6 @@
 {
   "name": "splitkaro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Offline-first expense splitter PWA for trips & flatmates \u2014 works without internet, syncs when back online.",
   "workspaces": [
