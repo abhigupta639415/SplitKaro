@@ -1,0 +1,12 @@
+{
+  "name": "splitkaro-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser test: two phones, offline edits, sync and settle-up",
+  "scripts": {
+    "test": "node two-phones.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

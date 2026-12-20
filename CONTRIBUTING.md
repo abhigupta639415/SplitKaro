@@ -16,6 +16,7 @@ Open http://localhost:5173. To test sharing between two "phones", use a normal w
 ```bash
 npm test           # shared logic, API and two-device sync tests
 npm run build      # the PWA must still build
+npm run test:e2e   # two phones in headless Chrome: offline, sync, settle-up
 ```
 
 Then try your change in the browser **offline too** (DevTools → Network → Offline). Most bugs in this app only show up when two devices edit while offline and sync later.
