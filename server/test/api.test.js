@@ -224,3 +224,15 @@ test('bad JSON and unknown routes', async () => {
   assert.equal(res.status, 400);
   assert.equal((await request(app).get('/api/nope')).status, 404);
 });
+
+test('UPI IDs sync, and an invalid one is dropped without blocking the group', async () => {
+  const group = makeGroup();
+  group.members[0].upi = 'Asha.G@OkAxis';
+  group.members[1].upi = 'not a upi id';
+  const { code } = await share(group);
+  const res = await request(app).post('/api/groups/join').send({ code });
+  const [asha, bunty] = group.members.map((m) => res.body.group.members.find((x) => x.id === m.id));
+  assert.equal(asha.upi, 'asha.g@okaxis', 'stored normalised');
+  assert.equal(bunty.upi, undefined, 'invalid UPI ID dropped');
+  assert.equal(res.body.group.members.length, 3);
+});
