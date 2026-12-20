@@ -22,6 +22,7 @@ Built with the **MERN** stack (MongoDB, Express, React, Node.js), plus IndexedDB
 - **Settle up in the fewest payments.** A debt-simplification algorithm clears a group of *n* people in at most *n − 1* payments.
 - **Share with a 6-letter code** or an invite link like `/join/H8CGTE`. Friends don't need an account.
 - **Insights:** where the money went by category, who paid vs. who owes, and spending by day.
+- **Export to CSV**: download every expense and payment, with a column per person, for Excel or Google Sheets.
 - **Auto-categorises** what you type ("Uber to Baga" → Travel, "Zomato" → Food).
 - **Exact money maths.** Amounts are stored as integer paise, never floats, and leftover paise are distributed deterministically so totals always match.
 - **Indian formatting** (₹1,00,000), plus USD, EUR, GBP, AED, THB, SGD and NPR.
