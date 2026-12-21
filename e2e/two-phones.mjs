@@ -69,6 +69,30 @@ const tab = async (page, name, waitFor) => {
   if (waitFor) await page.waitForFunction((t) => document.body.innerText.includes(t), {}, waitFor);
 };
 
+async function checkDateLimit(page, formName) {
+  const setDate = (value) => page.$eval('#date', (input, nextDate) => {
+    // Use the native setter so React observes the input change.
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, nextDate);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, value);
+  await setDate('9999-12-31');
+  await click(page, 'form button[type=submit]');
+  const error = 'Choose a date no more than one year from today';
+  await page.waitForFunction((message) =>
+    !document.querySelector('#date') ||
+    [...document.querySelectorAll('[role="alert"]')].some((el) => el.textContent.includes(message)),
+  {}, error);
+  check((await bodyText(page)).includes(error), `${formName} rejects a date too far in the future`);
+  const maxDate = await page.$eval('#date', (input) => input.max);
+  const days = await page.evaluate((max) => {
+    const today = new Date().toLocaleDateString('en-CA');
+    return (Date.parse(max) - Date.parse(today)) / 86400000;
+  }, maxDate);
+  check(days === 365 || days === 366, `${formName} advertises a one-year limit`);
+  await setDate(maxDate);
+}
+
 async function addExpense(page, { desc, amount, paidBy, exclude = [], exact }) {
   await click(page, '::-p-text(Add expense)');
   await page.waitForSelector('#desc');
@@ -107,6 +131,7 @@ try {
   await fill(asha, '#amount', '450');
   const travel = await asha.$eval('::-p-aria([name="Travel"][role="button"])', (el) => el.getAttribute('aria-pressed'));
   check(travel === 'true', '"Uber to Baga" is auto-categorised as Travel');
+  await checkDateLimit(asha, 'Expense form');
   await click(asha, 'form button[type=submit]');
   await asha.waitForFunction(() => !location.pathname.includes('/expense/'));
   // Asha paid 3600 + 8000 + 450 = 12050; her share is 900 + 600 + 2000 + 112.50 = 3612.50
@@ -172,6 +197,7 @@ try {
   await tab(bunty, 'Balances', 'Each person');
   await click(bunty, '::-p-text(Mark paid)');
   await bunty.waitForSelector('#amount');
+  await checkDateLimit(bunty, 'Payment form');
   await click(bunty, 'form button[type=submit]');
   await bunty.waitForFunction(() => location.search.includes('balances'));
   await sleep(1500);

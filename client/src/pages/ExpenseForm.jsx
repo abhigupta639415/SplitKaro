@@ -5,6 +5,7 @@ import { CATEGORIES, SPLIT_TYPES, computeSplits } from '@shared/index.js';
 import { toMinor, fromMinor, formatMoney } from '@shared/money.js';
 import { useApp, useGroup } from '../lib/app.jsx';
 import { saveExpense, deleteExpense, restoreDeleted, today } from '../lib/data.js';
+import { entryDateError, latestEntryDate } from '../lib/entry-date.js';
 import { showToast } from '../lib/toast.js';
 import { Avatar, Empty, Page, Segmented, Sheet, TopBar, sortedMembers } from '../components/ui.jsx';
 
@@ -106,12 +107,14 @@ function Form({ group, meId, existing, template }) {
   const result = amountValid && !badInput ? computeSplits(amount, splitType, entries, cur) : null;
   const shareOf = Object.fromEntries((result?.splits ?? []).map((s) => [s.memberId, s.amount]));
 
+  const dateLimit = latestEntryDate();
   const errors = {
+    date: entryDateError(date, dateLimit),
     description: !description.trim() ? 'Say what this was for' : null,
     amount: !amountText ? 'Enter the amount' : !amountValid ? 'Use a number like 450 or 99.50' : null,
     split: badInput ? 'One of the values isn’t a number' : result?.error ?? null,
   };
-  const valid = !errors.description && !errors.amount && !errors.split;
+  const valid = !errors.description && !errors.amount && !errors.split && !errors.date;
 
   // Live hint under exact/percent splits.
   let remaining = null;
@@ -274,7 +277,8 @@ function Form({ group, meId, existing, template }) {
               <label className="label" htmlFor="date">
                 Date
               </label>
-              <input id="date" type="date" className="input" value={date} max="2100-12-31" onChange={(e) => setDate(e.target.value || today())} />
+              <input id="date" type="date" className="input" value={date} max={dateLimit} onChange={(e) => setDate(e.target.value || today())} />
+              {err('date')}
             </div>
             <div>
               <label className="label" htmlFor="note">
