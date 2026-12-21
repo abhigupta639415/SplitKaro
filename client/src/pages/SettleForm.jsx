@@ -4,6 +4,7 @@ import { ArrowDown } from 'lucide-react';
 import { toMinor, fromMinor, formatMoney } from '@shared/money.js';
 import { useApp, useGroup } from '../lib/app.jsx';
 import { saveSettlement, today } from '../lib/data.js';
+import { entryDateError, latestEntryDate } from '../lib/entry-date.js';
 import { computeBalances, simplifyDebts } from '@shared/balances.js';
 import { Page, TopBar, sortedMembers } from '../components/ui.jsx';
 
@@ -43,11 +44,14 @@ function Form({ group, expenses, settlements, meId }) {
   const [error, setError] = useState('');
 
   const amount = toMinor(amountText);
+  const dateLimit = latestEntryDate();
 
   async function submit(e) {
     e.preventDefault();
     if (from === to) return setError('Pick two different people');
     if (!Number.isInteger(amount) || amount <= 0) return setError('Enter the amount that was paid');
+    const dateError = entryDateError(date, dateLimit);
+    if (dateError) return setError(dateError);
     await saveSettlement(db, { groupId: group.id, from, to, amount, date });
     navigate(backTo, { replace: true });
   }
@@ -94,7 +98,7 @@ function Form({ group, expenses, settlements, meId }) {
               <label className="label" htmlFor="date">
                 Date
               </label>
-              <input id="date" type="date" className="input" value={date} onChange={(e) => setDate(e.target.value || today())} />
+              <input id="date" type="date" className="input" value={date} max={dateLimit} onChange={(e) => setDate(e.target.value || today())} />
             </div>
           </div>
           {error && (
