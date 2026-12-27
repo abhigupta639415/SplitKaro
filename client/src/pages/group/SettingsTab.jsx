@@ -17,6 +17,7 @@ export default function SettingsTab({ group, expenses, settlements, meId, balanc
       <PeopleSection group={group} meId={meId} balances={balances} />
       <ExportSection group={group} expenses={expenses} settlements={settlements} />
       <DangerSection group={group} />
+      <p className="pb-6 text-center text-xs text-ink-soft">SplitKaro {__APP_VERSION__}</p>
     </div>
   );
 }
