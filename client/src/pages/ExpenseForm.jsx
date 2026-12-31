@@ -67,6 +67,7 @@ function Form({ group, meId, existing, template }) {
   const [note, setNote] = useState(src?.note ?? '');
   const [showErrors, setShowErrors] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   // Per-person inputs, kept separately for each split type so switching tabs doesn't lose them.
   const [included, setIncluded] = useState(() =>
@@ -86,6 +87,16 @@ function Form({ group, meId, existing, template }) {
       ? initial('shares', (s) => String(s.value ?? ''))
       : Object.fromEntries(members.map((m) => [m.id, '1']))
   );
+
+  // Compare to the actual initial fields (including edit/copy defaults and
+  // inactive split tabs), not to whether an input has ever been touched.
+  const draft = JSON.stringify([description, amountText, paidBy, date, category, splitType, note, [...included].sort(), exact, percent, shares]);
+  const startingDraft = useRef(draft);
+
+  function goBack() {
+    if (draft !== startingDraft.current) setConfirmDiscard(true);
+    else navigate(backTo);
+  }
 
   useEffect(() => {
     if (!categoryTouched.current) setCategory(guessCategory(description) ?? 'other');
@@ -154,6 +165,7 @@ function Form({ group, meId, existing, template }) {
     <>
       <TopBar
         back={backTo}
+        onBack={goBack}
         title={existing ? 'Edit expense' : 'Add expense'}
         right={
           existing && (
@@ -294,6 +306,20 @@ function Form({ group, meId, existing, template }) {
           )}
         </form>
       </Page>
+
+      {confirmDiscard && (
+        <Sheet title="Discard unsaved changes?" onClose={() => setConfirmDiscard(false)}>
+          <p className="text-ink-soft">You have unsaved changes to this expense. Leaving now will discard them.</p>
+          <div className="mt-6 flex gap-3">
+            <button type="button" className="btn btn-quiet flex-1" autoFocus onClick={() => setConfirmDiscard(false)}>
+              Keep editing
+            </button>
+            <button type="button" className="btn flex-1 bg-owe text-white" onClick={() => navigate(backTo)}>
+              Discard changes
+            </button>
+          </div>
+        </Sheet>
+      )}
 
       {confirmDelete && (
         <Sheet title="Delete this expense?" onClose={() => setConfirmDelete(false)}>
