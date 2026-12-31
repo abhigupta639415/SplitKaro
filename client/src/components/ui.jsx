@@ -81,7 +81,7 @@ export function SyncBadge() {
   );
 }
 
-export function TopBar({ title, back, right, children }) {
+export function TopBar({ title, back, onBack, right, children }) {
   const navigate = useNavigate();
   return (
     <header className="sticky top-0 z-20 border-b border-rule bg-paper/95 backdrop-blur">
@@ -90,7 +90,7 @@ export function TopBar({ title, back, right, children }) {
           <button
             type="button"
             aria-label="Back"
-            onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))}
+            onClick={onBack ?? (() => (typeof back === 'string' ? navigate(back) : navigate(-1)))}
             className="grid size-10 place-items-center rounded-full hover:bg-rule/50"
           >
             <ArrowLeft size={20} />

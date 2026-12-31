@@ -69,6 +69,45 @@ const tab = async (page, name, waitFor) => {
   if (waitFor) await page.waitForFunction((t) => document.body.innerText.includes(t), {}, waitFor);
 };
 
+async function checkDraftGuard(page, { offline = false } = {}) {
+  await click(page, '::-p-text(Add expense)');
+  await page.waitForSelector('#amount');
+  await click(page, '::-p-aria([name="Back"][role="button"])');
+  await page.waitForFunction(() => !location.pathname.includes('/expense/'));
+  check(true, 'untouched expense form goes Back without a confirmation');
+
+  await click(page, '::-p-text(Add expense)');
+  await page.waitForSelector('#amount');
+  await fill(page, '#amount', '31.50');
+  await fill(page, '#note', 'Draft note');
+  await click(page, '::-p-aria([name="Back"][role="button"])');
+  const dialog = await page.waitForSelector('[role="dialog"][aria-label="Discard unsaved changes?"]', { timeout: 2500 }).catch(() => null);
+  check(Boolean(dialog), `${offline ? 'offline: ' : ''}Back asks before discarding unsaved expense fields`);
+  await shot(page, offline ? 'draft-offline' : 'draft-online');
+  await click(page, '::-p-aria([name="Keep editing"][role="button"])');
+  check(await page.$eval('#amount', (input) => input.value) === '31.50' && await page.$eval('#note', (input) => input.value) === 'Draft note', 'Keep editing preserves the amount and note');
+
+  if (offline) {
+    await click(page, '::-p-aria([name="Back"][role="button"])');
+    await click(page, '::-p-aria([name="Discard changes"][role="button"])');
+    await page.waitForFunction(() => !location.pathname.includes('/expense/'));
+    await page.waitForFunction(() => document.body.innerText.includes('Uber to Baga'));
+    check(!(await bodyText(page)).includes('Draft note'), 'offline discard leaves without adding an expense');
+  } else {
+    for (const field of ['#amount', '#note']) {
+      await page.focus(field);
+      await page.keyboard.down('Control');
+      await page.keyboard.press('a');
+      await page.keyboard.up('Control');
+      await page.keyboard.press('Backspace');
+      check(await page.$eval(field, (input) => input.value) === '', `reverted ${field} to its initial value`);
+    }
+    await click(page, '::-p-aria([name="Back"][role="button"])');
+    await page.waitForFunction(() => !location.pathname.includes('/expense/'));
+    check(true, 'reverting all changes lets Back leave without a confirmation');
+  }
+}
+
 async function addExpense(page, { desc, amount, paidBy, exclude = [], exact }) {
   await click(page, '::-p-text(Add expense)');
   await page.waitForSelector('#desc');
@@ -99,7 +138,17 @@ try {
   await click(asha, '::-p-text(Create group)');
   await asha.waitForFunction(() => location.pathname.startsWith('/g/'));
 
+  await checkDraftGuard(asha);
   await addExpense(asha, { desc: 'Shack dinner', amount: 3600 });
+  await click(asha, '::-p-text(Shack dinner)');
+  await asha.waitForSelector('#desc');
+  await fill(asha, '#desc', 'Changed dinner');
+  await click(asha, '::-p-aria([name="Back"][role="button"])');
+  await click(asha, '::-p-aria([name="Discard changes"][role="button"])');
+  await asha.waitForFunction(() => !location.pathname.includes('/expense/'));
+  await asha.waitForFunction(() => document.body.innerText.includes('Shack dinner'));
+  const afterDiscard = await bodyText(asha);
+  check(afterDiscard.includes('Shack dinner') && !afterDiscard.includes('Changed dinner'), 'discarding an edit preserves the saved expense');
   await addExpense(asha, { desc: 'Scooter rental', amount: 1200, paidBy: 'Bunty', exclude: ['Chintu', 'Dolly'] });
   await addExpense(asha, { desc: 'Hotel stay', amount: 8000, exact: { Asha: 2000, Bunty: 2000, Chintu: 2000, Dolly: 2000 } });
   await click(asha, '::-p-text(Add expense)');
@@ -138,6 +187,7 @@ try {
   check((await bodyText(bunty)).includes('Uber to Baga'), 'Bunty sees Asha’s expenses');
 
   await bunty.setOfflineMode(true);
+  await checkDraftGuard(bunty, { offline: true });
   await addExpense(bunty, { desc: 'Cab to airport', amount: 1600 });
   await sleep(300);
   check((await bodyText(bunty)).includes('Offline'), 'Bunty’s app shows it is offline');
